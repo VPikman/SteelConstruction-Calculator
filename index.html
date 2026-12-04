@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Строммонтаж — Калькулятор быстровозводимых зданий</title>
+<link rel="preload" href="fonts/HelveticaNeueCyr-Roman.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<div class="intro"><h1>Калькулятор быстровозводимых зданий</h1><p>Настройте здание, рассмотрите его в 3D и оцените стоимость изготовления и монтажа.</p></div>
+<div class="workspace">
+<form class="panel" id="config">
+<h2>Параметры здания</h2>
+<fieldset><legend>Габариты</legend><div class="dimensions">
+<label>Длина<div class="input"><input id="length" type="number" min="6" max="200" step="0.1" value="30" required><span>м</span></div></label>
+<label>Ширина<div class="input"><input id="width" type="number" min="6" max="100" step="0.1" value="18" required><span>м</span></div></label>
+<label>Высота стен<div class="input"><input id="height" type="number" min="3" max="30" step="0.1" value="6" required><span>м</span></div></label>
+</div></fieldset>
+<fieldset><legend>Тип здания</legend><div class="segmented">
+<label><input type="radio" name="type" value="warm" checked><span>☀ &nbsp; Тёплое</span></label>
+<label><input type="radio" name="type" value="cold"><span>❄ &nbsp; Холодное</span></label>
+</div></fieldset>
+<div class="thickness"><label for="thickness">Толщина сэндвич-панелей</label><select id="thickness"><option value="50">50 мм</option><option value="80">80 мм</option><option value="100" selected>100 мм</option><option value="120">120 мм</option><option value="150">150 мм</option><option value="200">200 мм</option></select><small id="cladding" hidden>Холодное здание: обшивка профлистом.</small></div>
+<fieldset class="openings"><legend>Окна и ворота</legend>
+<div class="counter"><label for="windows">Окна</label><div class="stepper"><button type="button" data-step="-1" data-for="windows" aria-label="Убрать окно">−</button><input id="windows" type="number" min="0" max="24" value="6" required><button type="button" data-step="1" data-for="windows" aria-label="Добавить окно">+</button></div></div>
+<div class="dimensions opening-size" id="windows-size">
+<label>Ширина окна<div class="input"><input id="windows-width" type="number" min="0.3" step="0.05" value="2.3" required><span>м</span></div></label>
+<label>Высота окна<div class="input"><input id="windows-height" type="number" min="0.3" step="0.05" value="1.65" required><span>м</span></div></label>
+</div>
+<div class="counter"><label for="gates">Ворота</label><div class="stepper"><button type="button" data-step="-1" data-for="gates" aria-label="Убрать ворота">−</button><input id="gates" type="number" min="0" max="12" value="2" required><button type="button" data-step="1" data-for="gates" aria-label="Добавить ворота">+</button></div></div>
+<div class="dimensions opening-size" id="gates-size">
+<label>Ширина ворот<div class="input"><input id="gates-width" type="number" min="0.3" step="0.05" value="3.8" required><span>м</span></div></label>
+<label>Высота ворот<div class="input"><input id="gates-height" type="number" min="0.3" step="0.05" value="4.2" required><span>м</span></div></label>
+</div>
+<p id="opening-error" class="opening-error" role="status" hidden></p>
+</fieldset>
+<div class="thickness">
+<label for="region">Регион монтажа</label>
+<select id="region">
+<option value="moscow" data-installation-factor="1">Москва и Московская область</option>
+<option value="petersburg" data-installation-factor="1.03">Санкт-Петербург и Ленинградская область</option>
+<option value="central" data-installation-factor="0.94">Центральный округ (другие регионы)</option>
+<option value="northwest" data-installation-factor="1.08">Северо-Западный округ (другие регионы)</option>
+<option value="south" data-installation-factor="0.97">Южный округ</option>
+<option value="caucasus" data-installation-factor="1.02">Северо-Кавказский округ</option>
+<option value="volga" data-installation-factor="0.98">Приволжский округ</option>
+<option value="urals" data-installation-factor="1.06">Уральский округ</option>
+<option value="siberia" data-installation-factor="1.14">Сибирский округ</option>
+<option value="fareast" data-installation-factor="1.24">Дальневосточный округ</option>
+</select>
+</div>
+<button class="calculate" type="submit" aria-controls="estimate">Рассчитать стоимость</button>
+<button class="reset" type="reset">↺ &nbsp; Сбросить параметры</button>
+</form>
+<section class="viewer" aria-labelledby="viewer-title">
+<div class="viewer-head"><h2 id="viewer-title"><span class="cube" aria-hidden="true">◇</span> 3D-визуализация</h2><div class="views"><button type="button" data-view="iso" aria-pressed="true">3D</button><button type="button" data-view="front" aria-pressed="false">Фасад</button><button type="button" data-view="top" aria-pressed="false">Сверху</button></div></div>
+<div class="scene" id="scene"><canvas id="model" tabindex="0" role="img" aria-label="Модель здания. Стрелки вращают модель, плюс и минус меняют масштаб."></canvas><div class="axes" aria-hidden="true"><canvas id="axes" width="74" height="68"></canvas></div><div class="zoom"><button id="zoom-in" aria-label="Приблизить">+</button><button id="zoom-out" aria-label="Отдалить">−</button><button id="home" aria-label="Сбросить ракурс">⤢</button></div></div>
+<div class="viewer-foot"><span>Перетаскивание — вращение</span><span>Колесо или щипок — масштаб</span></div>
+</section>
+</div>
+<section class="metrics" aria-label="Расчёт площадей и объёма">
+<div><span>Площадь пола</span><strong id="floor"></strong></div><div><span>Площадь обшивки</span><strong id="walls"></strong></div><div><span>Площадь кровли</span><strong id="roof"></strong></div><div><span>Объём здания</span><strong id="volume"></strong></div>
+</section>
+<p class="note">Площади и объём рассчитаны по наружным габаритам. Из площади стен вычтены проёмы, показанные на модели.</p>
+<section class="estimate" id="estimate" aria-labelledby="estimate-title" tabindex="-1" hidden>
+<div class="estimate-head"><h2 id="estimate-title">Предварительное предложение «Строммонтаж»</h2><p id="estimate-region"></p></div>
+<p id="estimate-invalid" hidden>Проверьте значения в форме, чтобы обновить расчёт.</p>
+<dl id="estimate-values" class="estimate-values" aria-live="polite">
+<div><dt>Изготовление и комплектация</dt><dd id="fabrication"></dd></div>
+<div><dt>Монтаж</dt><dd id="installation"></dd></div>
+<div><dt>Итого</dt><dd id="total"></dd><dd id="per-area" class="per-area"></dd></div>
+</dl>
+<p class="estimate-note">Включены металлокаркас, обшивка, кровля, выбранные окна и ворота. Монтаж на готовое основание. Проектирование, фундамент, полы, доставка и инженерные сети оплачиваются отдельно. Режим НДС уточняется в коммерческом предложении.</p>
+<details class="estimate-method"><summary>Как рассчитана стоимость</summary><p>Ориентир для изготовления и монтажа — от 40 000 ₽ за м² пола. Цена складывается из стоимости каркаса, стен, кровли и проёмов. Для холодного здания рассчитывается профлист, для тёплого — стеновые и кровельные сэндвич-панели выбранной толщины. Материалы и монтаж оцениваются отдельно. Для монтажа применяется ориентировочный коэффициент выбранного региона. Итоговая цена уточняется по адресу объекта и условиям площадки.</p></details>
+</section>
+</main>
+</body>
+</html>
