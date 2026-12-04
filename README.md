@@ -1,37 +1,37 @@
 # SteelConstruction-Calculator
 
-Веб-калькулятор быстровозводимых зданий «Строммонтаж». Помогает подобрать габариты и комплектацию, осмотреть здание в 3D и получить предварительную оценку изготовления и монтажа.
+Strommontazh's web calculator for prefabricated buildings. Use it to choose building dimensions and specifications, inspect the building in 3D, and get a preliminary estimate for fabrication and installation.
 
-[Открыть калькулятор](https://steel-config-cimypx.atomicrhubarb8.chatgpt.site/)
+[Open the calculator](https://steel-config-cimypx.atomicrhubarb8.chatgpt.site/)
 
-## Как пользоваться
+## How to use it
 
-1. Укажите длину, ширину и высоту стен здания в метрах.
-2. Выберите холодное здание с обшивкой из профлиста или тёплое из сэндвич-панелей. Для тёплого здания укажите толщину панелей.
-3. Задайте количество окон и ворот, их ширину и высоту. Размер применяется ко всем проёмам соответствующего типа. Калькулятор предупредит, если они не помещаются на стенах.
-4. Выберите регион монтажа и нажмите **«Рассчитать стоимость»**.
+1. Enter the building's length, width, and wall height in metres.
+2. Choose an uninsulated building clad in profiled steel sheeting or an insulated building clad in sandwich panels. For an insulated building, select the panel thickness.
+3. Enter the number, width, and height of the windows and doors. The same dimensions apply to every opening of each type. The calculator warns you if the openings do not fit.
+4. Select the installation region and click **«Рассчитать стоимость»** (Calculate cost).
 
-Модель можно вращать перетаскиванием, масштабировать колесом мыши или жестом двумя пальцами и переключать на вид фасада или вид сверху. Под моделью отображаются площадь пола, площадь обшивки, площадь кровли и объём здания.
+Drag to rotate the model, use the mouse wheel or pinch to zoom, and switch between front and top views. The floor area, wall cladding area, roof area, and building volume appear below the model.
 
-## Что входит в смету
+## What the estimate covers
 
-Калькулятор показывает стоимость изготовления и комплектации, стоимость монтажа, общую сумму и цену за квадратный метр пола. Ориентир для изготовления и монтажа — от 40 000 ₽/м². В расчёт входят металлокаркас, обшивка, кровля, выбранные окна и ворота, а также монтаж на готовое основание с учётом регионального коэффициента.
+The calculator shows the cost of fabrication and materials, installation, the total, and the price per square metre of floor area. Indicative fabrication and installation costs start at RUB 40,000 per square metre. The estimate covers the steel frame, wall cladding, roofing, selected windows and doors, and installation on a prepared foundation. Installation costs are adjusted for the selected region.
 
-Проектирование, фундамент, полы, доставка и инженерные сети рассчитываются отдельно. Итоговая стоимость и режим НДС уточняются в коммерческом предложении.
+Design, foundations, flooring, delivery, and building services are priced separately. The final price and VAT treatment are confirmed in the commercial quote.
 
-## Запуск локально
+## Run locally
 
-Откройте `index.html` в браузере. Проект работает на HTML, CSS и JavaScript без сборки и серверной части. Для запуска через локальный HTTP-сервер выполните из корня репозитория:
+Open `index.html` in your browser. The project uses HTML, CSS, and JavaScript and runs without a build step or backend. To serve it over HTTP, run the following command from the repository root.
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Затем откройте [http://localhost:8000](http://localhost:8000).
+Then open [http://localhost:8000](http://localhost:8000).
 
-## Структура проекта
+## Project structure
 
-- `index.html` — форма, панель 3D-просмотра и вывод сметы.
-- `style.css` — оформление и адаптивная раскладка.
-- `app.js` — расчёты, размещение проёмов и отрисовка модели.
-- `fonts/` — шрифты интерфейса.
+- `index.html` contains the form, 3D viewer, and estimate display.
+- `style.css` defines the styles and responsive layout.
+- `app.js` handles calculations, placement of openings, and model rendering.
+- `fonts/` contains the interface fonts.
